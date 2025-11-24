@@ -1,0 +1,18 @@
+
+<div class="fixed bottom-4 right-4 max-w-sm w-full z-50 pointer-events-none">
+    @if(currentAlert()) {
+        <div 
+          class="glass-effect p-3 rounded-lg text-sm w-full transition-all duration-300"
+          [class.opacity-100]="isVisible()"
+          [class.translate-y-0]="isVisible()"
+          [class.opacity-0]="!isVisible()"
+          [class.translate-y-4]="!isVisible()">
+            <div class="flex items-center">
+                <div class="w-3 h-3 bg-red-500 rounded-full mr-3 shrink-0 relative">
+                  <div class="absolute inset-0 bg-red-500 rounded-full animate-ping"></div>
+                </div>
+                <div><strong>Real-time Alert:</strong> {{ currentAlert() }}</div>
+            </div>
+        </div>
+    }
+</div>

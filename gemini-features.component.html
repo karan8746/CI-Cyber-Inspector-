@@ -1,0 +1,191 @@
+
+<section id="gemini-features" class="py-20 px-4 bg-[#070624]">
+    <div class="text-center mb-12">
+        <h2 class="text-4xl font-bold text-white">Go Beyond Detection with Gemini</h2>
+        <p class="text-gray-400 mt-2">Leveraging generative AI to educate and empower you.</p>
+    </div>
+    
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
+        <!-- Advisor Card -->
+        <div class="glass-effect p-6 rounded-xl card-3d flex flex-col justify-between">
+            <div>
+                <h3 class="text-xl font-semibold text-purple-400">✨ AI Security Advisor</h3>
+                <p class="mt-2 text-gray-300 mb-4">Ask complex security questions in plain English. Get personalized advice, powered by Gemini.</p>
+            </div>
+            <button (click)="openModal('advisor')" class="w-full py-2 mt-4 rounded-lg btn-secondary font-semibold hover:text-white transition">Start Chat</button>
+        </div>
+        
+        <!-- Phishing Sim Card -->
+        <div class="glass-effect p-6 rounded-xl card-3d flex flex-col justify-between">
+            <div>
+                <h3 class="text-xl font-semibold text-purple-400">✨ Phishing Simulation</h3>
+                <p class="mt-2 text-gray-300 mb-4">Learn to spot scams in a safe environment. Generate realistic-but-harmless phishing emails.</p>
+            </div>
+            <button (click)="openModal('phishing')" class="w-full py-2 mt-4 rounded-lg btn-secondary font-semibold hover:text-white transition">Generate Simulation</button>
+        </div>
+        
+        <!-- Image Analysis Card -->
+        <div class="glass-effect p-6 rounded-xl card-3d flex flex-col justify-between">
+            <div>
+                <h3 class="text-xl font-semibold text-purple-400">✨ Image Analysis</h3>
+                <p class="mt-2 text-gray-300">Upload a screenshot of a suspicious message, email, or website for AI analysis.</p>
+            </div>
+            <div class="mt-4">
+                <input type="file" id="image-upload" class="hidden" accept="image/*" (change)="onFileSelected($event)">
+                <label for="image-upload" class="cursor-pointer w-full block text-center py-2 mb-2 rounded-lg btn-secondary font-semibold hover:text-white transition">Select Image</label>
+                
+                @if (selectedFileName()) {
+                <div class="mb-2 text-center">
+                    <span class="text-xs text-gray-400 block truncate">{{ selectedFileName() }}</span>
+                    <button (click)="analyzeImage()" [disabled]="isImageLoading()" class="w-full py-2 mt-2 bg-purple-600 hover:bg-purple-500 rounded-lg font-bold text-white transition">
+                      @if(isImageLoading()) { Analyzing... } @else { Analyze Screenshot }
+                    </button>
+                </div>
+                }
+
+                @if(isImageLoading()) {
+                  <div class="flex justify-center mt-2"><div class="w-6 h-6 border-2 border-white border-t-transparent rounded-full animate-spin"></div></div>
+                }
+                
+                @if(imageAnalysisResult(); as result) {
+                  <p class="text-sm text-gray-300 mt-2 bg-gray-900 p-2 rounded border border-gray-700"><strong>Analysis:</strong> {{ result }}</p>
+                }
+                @if(imageError(); as err) {
+                  <p class="text-sm text-red-400 mt-2 bg-red-900/50 p-2 rounded border border-red-700"><strong>Error:</strong> {{ err }}</p>
+                }
+            </div>
+        </div>
+
+        <!-- Code Analysis Card -->
+        <div class="glass-effect p-6 rounded-xl card-3d flex flex-col justify-between">
+            <div>
+                <h3 class="text-xl font-semibold text-teal-400">✨ Code & Script Safety</h3>
+                <p class="mt-2 text-gray-300 mb-4">Found a suspicious script? CI will interpret the code and warn you of potential harm.</p>
+            </div>
+            <button (click)="openModal('code')" class="w-full py-2 mt-4 rounded-lg btn-secondary font-semibold hover:text-white transition">Analyze Code</button>
+        </div>
+
+        <!-- Privacy Policy Decoder Card -->
+        <div class="glass-effect p-6 rounded-xl card-3d flex flex-col justify-between">
+            <div>
+                <h3 class="text-xl font-semibold text-teal-400">✨ Privacy Decoder</h3>
+                <p class="mt-2 text-gray-300 mb-4">CI summarizes Privacy Policies & ToS to find hidden red flags you need to know about.</p>
+            </div>
+            <button (click)="openModal('policy')" class="w-full py-2 mt-4 rounded-lg btn-secondary font-semibold hover:text-white transition">Scan Policy</button>
+        </div>
+    </div>
+</section>
+
+<!-- MODALS CONTAINER -->
+
+<!-- Advisor Modal -->
+@if (activeModal() === 'advisor') {
+<div class="modal" (click)="closeModal()">
+    <div class="modal-content glass-effect w-11/12 max-w-2xl m-auto p-6 rounded-2xl relative h-[600px] flex flex-col" (click)="$event.stopPropagation()">
+        <button (click)="closeModal()" class="absolute top-4 right-4 text-2xl font-bold hover:text-white z-10">&times;</button>
+        <h2 class="text-2xl font-bold text-center mb-2 text-purple-400">✨ AI Security Advisor</h2>
+        <p class="text-center text-gray-400 text-sm mb-4">Powered by Gemini. Ask anything about cybersecurity.</p>
+        
+        <div class="flex-grow overflow-y-auto p-4 bg-gray-900/50 rounded-lg border border-gray-700 mb-4">
+            @for (message of chatMessages(); track message) {
+                <div class="chat-message mb-4 p-3 rounded-lg max-w-[80%]" [class.chat-user]="message.sender === 'user'" [class.chat-bot]="message.sender === 'bot'">{{ message.text }}</div>
+            }
+            @if(isChatLoading()) {
+              <div class="chat-message chat-bot typing-indicator">Thinking</div>
+            }
+        </div>
+        
+        <div class="flex gap-2">
+            <input #chatInput type="text" (keydown.enter)="sendChatMessage()" class="flex-grow p-3 bg-gray-900 rounded-lg border border-gray-600 focus:ring-2 focus:ring-purple-500 focus:outline-none text-white" placeholder="Type your question...">
+            <button (click)="sendChatMessage()" class="px-6 py-3 bg-purple-600 hover:bg-purple-500 rounded-lg font-bold text-white transition">Send</button>
+        </div>
+    </div>
+</div>
+}
+
+<!-- Phishing Simulation Modal -->
+@if (activeModal() === 'phishing') {
+<div class="modal" (click)="closeModal()">
+    <div class="modal-content glass-effect w-11/12 max-w-2xl m-auto p-8 rounded-2xl relative" (click)="$event.stopPropagation()">
+        <button (click)="closeModal()" class="absolute top-4 right-4 text-2xl font-bold hover:text-white">&times;</button>
+        <h2 class="text-2xl font-bold text-center mb-2 text-purple-400">✨ Phishing Simulator</h2>
+        <p class="text-center text-gray-400 mb-6">Select a scenario to generate a realistic training simulation.</p>
+        
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+            <button (click)="generatePhishing('Banking Alert')" class="p-3 rounded-lg bg-gray-800 hover:bg-gray-700 border border-gray-600 transition text-sm font-medium">🏦 Banking Alert</button>
+            <button (click)="generatePhishing('Social Media Login')" class="p-3 rounded-lg bg-gray-800 hover:bg-gray-700 border border-gray-600 transition text-sm font-medium">📱 Social Media</button>
+            <button (click)="generatePhishing('Workplace Urgent Email')" class="p-3 rounded-lg bg-gray-800 hover:bg-gray-700 border border-gray-600 transition text-sm font-medium">💼 Workplace</button>
+        </div>
+
+        @if (phishingSimulation(); as sim) {
+        <div>
+            <div class="bg-gray-100 text-gray-900 p-6 rounded-lg font-sans text-sm mb-4 relative">
+                <div class="absolute top-2 right-2 text-xs text-gray-500 font-sans border border-gray-300 px-2 py-1 rounded bg-white">Simulation</div>
+                <div [innerHTML]="sim.email.replace(/\n/g, '<br>')"></div>
+            </div>
+            <div class="bg-gray-800 p-4 rounded-lg border border-purple-500/30">
+                <h4 class="text-purple-400 font-bold mb-2">🔍 Analysis & Red Flags:</h4>
+                <p class="text-gray-300 text-sm">{{ sim.analysis }}</p>
+            </div>
+        </div>
+        }
+        
+        @if (isPhishingLoading()) {
+        <div class="text-center py-12">
+            <div class="w-10 h-10 border-4 border-t-transparent border-purple-500 rounded-full animate-spin mx-auto mb-4"></div>
+            <p class="text-gray-400">Generative AI is crafting a simulation...</p>
+        </div>
+        }
+    </div>
+</div>
+}
+
+<!-- Code Analysis Modal -->
+@if (activeModal() === 'code') {
+<div class="modal" (click)="closeModal()">
+    <div class="modal-content glass-effect w-11/12 max-w-2xl m-auto p-8 rounded-2xl relative" (click)="$event.stopPropagation()">
+        <button (click)="closeModal()" class="absolute top-4 right-4 text-2xl font-bold hover:text-white">&times;</button>
+        <h2 class="text-2xl font-bold text-center mb-2 text-teal-400">✨ Code Safety Check</h2>
+        <p class="text-center text-gray-400 mb-4">Paste suspicious scripts (JS, PowerShell, etc.) to check for malicious intent.</p>
+        <textarea #codeInput class="w-full h-40 p-4 rounded-lg bg-gray-900 border border-gray-600 focus:ring-2 focus:ring-teal-500 focus:outline-none text-green-400 font-mono text-sm resize-none" placeholder="Paste code here..."></textarea>
+        <button (click)="analyzeCode()" [disabled]="isCodeLoading()" class="w-full py-3 mt-4 bg-teal-600 hover:bg-teal-500 rounded-lg font-bold text-white transition flex justify-center items-center">
+            @if(isCodeLoading()) {
+                <div class="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+            } @else {
+                <span>Analyze Code</span>
+            }
+        </button>
+        @if (codeAnalysisResult(); as result) {
+        <div class="mt-4 p-4 rounded-lg bg-gray-800 border border-gray-700">
+            <h4 class="font-bold text-white mb-2">Analysis:</h4>
+            <p class="text-gray-300 text-sm leading-relaxed whitespace-pre-wrap">{{ result }}</p>
+        </div>
+        }
+    </div>
+</div>
+}
+
+<!-- Privacy Policy Modal -->
+@if (activeModal() === 'policy') {
+<div class="modal" (click)="closeModal()">
+    <div class="modal-content glass-effect w-11/12 max-w-2xl m-auto p-8 rounded-2xl relative" (click)="$event.stopPropagation()">
+        <button (click)="closeModal()" class="absolute top-4 right-4 text-2xl font-bold hover:text-white">&times;</button>
+        <h2 class="text-2xl font-bold text-center mb-2 text-teal-400">✨ Privacy Decoder</h2>
+        <p class="text-center text-gray-400 mb-4">Paste a policy or Terms of Service to extract hidden red flags.</p>
+        <textarea #policyInput class="w-full h-40 p-4 rounded-lg bg-gray-900 border border-gray-600 focus:ring-2 focus:ring-teal-500 focus:outline-none text-gray-300 text-sm resize-none" placeholder="Paste legal text here..."></textarea>
+        <button (click)="analyzePolicy()" [disabled]="isPolicyLoading()" class="w-full py-3 mt-4 bg-teal-600 hover:bg-teal-500 rounded-lg font-bold text-white transition flex justify-center items-center">
+            @if(isPolicyLoading()) {
+                <div class="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+            } @else {
+                <span>Scan for Red Flags</span>
+            }
+        </button>
+        @if (policyAnalysisResult(); as result) {
+        <div class="mt-4 p-4 rounded-lg bg-gray-800 border border-gray-700">
+            <h4 class="font-bold text-white mb-2">Key Findings:</h4>
+            <p class="text-gray-300 text-sm leading-relaxed whitespace-pre-wrap">{{ result }}</p>
+        </div>
+        }
+    </div>
+</div>
+}

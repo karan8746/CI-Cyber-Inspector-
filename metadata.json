@@ -1,0 +1,5 @@
+{
+  "name": "CI - Cyber Inspector",
+  "description": "An AI-powered fraud detection applet. It uses advanced AI to analyze text, images, and code for scams, phishing, and digital deception, providing instant security analysis and advice.",
+  "requestFramePermissions": []
+}
